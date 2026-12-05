@@ -1,0 +1,38 @@
+const blogs = [
+  {
+    id: 1,
+    title: "next.js utilizes React Server Components",
+    author: "Matti",
+    url: "https://nextjs.org/docs/getting-random",
+    likes: 5,
+  },
+  {
+    id: 2,
+    title: "next.js is built on top of React",
+    author: "Minna",
+    url: "https://nextjs.org/docs/getting-started",
+    likes: 3,
+  },
+  {
+    id: 3,
+    title: "next.js supports both static and dynamic rendering",
+    author: "Matti",
+    url: "https://nextjs.org/docs/getting-started/react-essentials",
+    likes: 2,
+  },
+]
+
+let nextId = 4
+
+export const getBlogs = () => {
+  return blogs
+}
+
+export const addBlog = (
+  title: string,
+  author: string,
+  url: string,
+  likes: number = 0
+) => {
+  blogs.push({ id: nextId++, title, author, url, likes })
+}
