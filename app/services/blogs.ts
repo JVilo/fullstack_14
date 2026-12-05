@@ -27,6 +27,9 @@ let nextId = 4
 export const getBlogs = () => {
   return blogs
 }
+export const getBlogById = (id: number) => {
+  return blogs.find((blog) => blog.id === id)
+}
 
 export const addBlog = (
   title: string,
