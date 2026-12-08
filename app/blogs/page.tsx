@@ -3,12 +3,13 @@ import Link from "next/link"
 
 const Blogs = () => {
   const blogs = getBlogs()
+  const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
   return (
     <div>
       <h2>Blogs</h2>
       <ul>
-        {blogs.map((blog) => (
-          <li key={blog.id}>
+        {sortedBlogs.map((blog) => (
+          <li key={blog.id} >
             <h3>
               <Link href={`/blogs/${blog.id}`}>{blog.title}</Link>
             </h3>
