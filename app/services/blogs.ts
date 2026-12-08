@@ -36,7 +36,6 @@ export const likeBlog = (id: number) => {
     blog.likes += 1
   }
 }
-
 export const addBlog = (
   title: string,
   author: string,
@@ -44,4 +43,9 @@ export const addBlog = (
   likes: number = 0
 ) => {
   blogs.push({ id: nextId++, title, author, url, likes })
+}
+
+export const searchBlogs = (query: string) => {
+  const normalized = query.trim().toLowerCase()
+  return blogs.filter((blog) => blog.title.toLowerCase().includes(normalized))
 }

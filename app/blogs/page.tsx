@@ -1,15 +1,35 @@
-import { getBlogs } from "../services/blogs"
+import { Suspense } from "react"
 import Link from "next/link"
+import { getBlogs, searchBlogs } from "../services/blogs"
 
-const Blogs = () => {
-  const blogs = getBlogs()
-  const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
+type BlogsPageProps = {
+  searchParams: Promise<{ filter?: string }>
+}
+
+const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
+  const { filter } = await searchParams
+  const trimmedFilter = filter?.trim() ?? ""
+
+  const filteredBlogs = trimmedFilter ? searchBlogs(trimmedFilter) : getBlogs()
+  const sortedBlogs = [...filteredBlogs].sort((a, b) => b.likes - a.likes)
+
   return (
     <div>
       <h2>Blogs</h2>
+
+      <form method="GET" action="/blogs">
+        <input
+          type="text"
+          name="filter"
+          defaultValue={filter ?? ""}
+          placeholder="Filter by title..."
+        />
+        <button type="submit">Search</button>
+      </form>
+
       <ul>
         {sortedBlogs.map((blog) => (
-          <li key={blog.id} >
+          <li key={blog.id}>
             <h3>
               <Link href={`/blogs/${blog.id}`}>{blog.title}</Link>
             </h3>
@@ -24,4 +44,13 @@ const Blogs = () => {
     </div>
   )
 }
+
+const Blogs = ({ searchParams }: BlogsPageProps) => {
+  return (
+    <Suspense fallback={<p>Loading blogs...</p>}>
+      <FilteredBlogs searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
 export default Blogs
