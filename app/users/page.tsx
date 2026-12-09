@@ -10,7 +10,7 @@ const Users = async () => {
       <ul>
         {users.map((user) => (
           <li key={user.id}>
-            <Link href={`/users/${user.id}`}>{user.name}</Link>
+            <Link href={`/users/${user.username.trim()}`}>{user.name}</Link>
           </li>
         ))}
       </ul>
