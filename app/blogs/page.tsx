@@ -10,7 +10,9 @@ const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
   const { filter } = await searchParams
   const trimmedFilter = filter?.trim() ?? ""
 
-  const filteredBlogs = trimmedFilter ? searchBlogs(trimmedFilter) : getBlogs()
+  const filteredBlogs = trimmedFilter
+    ? await searchBlogs(trimmedFilter)
+    : await getBlogs()
   const sortedBlogs = [...filteredBlogs].sort((a, b) => b.likes - a.likes)
 
   return (

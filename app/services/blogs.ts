@@ -1,51 +1,43 @@
-const blogs = [
-  {
-    id: 1,
-    title: "next.js utilizes React Server Components",
-    author: "Matti",
-    url: "https://nextjs.org/docs/getting-random",
-    likes: 5,
-  },
-  {
-    id: 2,
-    title: "next.js is built on top of React",
-    author: "Minna",
-    url: "https://nextjs.org/docs/getting-started",
-    likes: 3,
-  },
-  {
-    id: 3,
-    title: "next.js supports both static and dynamic rendering",
-    author: "Matti",
-    url: "https://nextjs.org/docs/getting-started/react-essentials",
-    likes: 2,
-  },
-]
+import { eq } from "drizzle-orm"
+import { db } from "@/db"
+import { blogs } from "@/db/schema"
 
-let nextId = 4
+export const getBlogs = async () => {
+  return db.query.blogs.findMany()
+}
 
-export const getBlogs = () => {
-  return blogs
+export const getBlogById = async (id: number) => {
+  return db.query.blogs.findFirst({
+    where: eq(blogs.id, id),
+  })
 }
-export const getBlogById = (id: number) => {
-  return blogs.find((blog) => blog.id === id)
-}
-export const likeBlog = (id: number) => {
-  const blog = blogs.find((blog) => blog.id === id)
+
+export const likeBlog = async (id: number) => {
+  const blog = await getBlogById(id)
   if (blog) {
-    blog.likes += 1
+    await db
+      .update(blogs)
+      .set({ likes: blog.likes + 1 })
+      .where(eq(blogs.id, id))
   }
 }
-export const addBlog = (
+
+export const addBlog = async (
   title: string,
   author: string,
   url: string,
   likes: number = 0
 ) => {
-  blogs.push({ id: nextId++, title, author, url, likes })
+  await db.insert(blogs).values({ title, author, url, likes })
 }
 
-export const searchBlogs = (query: string) => {
+export const searchBlogs = async (query: string) => {
   const normalized = query.trim().toLowerCase()
-  return blogs.filter((blog) => blog.title.toLowerCase().includes(normalized))
+  const allBlogs = await getBlogs()
+  if (!normalized) {
+    return allBlogs
+  }
+  return allBlogs.filter((blog) =>
+    blog.title.toLowerCase().includes(normalized)
+  )
 }

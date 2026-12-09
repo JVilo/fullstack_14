@@ -12,17 +12,18 @@ export const createBlog = async (formData: FormData) => {
   const parsedLikes = rawLikes !== null ? Number.parseInt(String(rawLikes), 10) : 0
   const likes = Number.isNaN(parsedLikes) ? 0 : parsedLikes
 
-  addBlog(title, author, url, likes)
+  await addBlog(title, author, url, likes)
   revalidatePath("/blogs")
   redirect("/blogs")
 }
+
 export const likeBlogAction = async (formData: FormData): Promise<void> => {
   const blogId = Number(formData.get("id"))
   if (Number.isNaN(blogId)) {
     return
   }
 
-  likeBlog(blogId)
+  await likeBlog(blogId)
   revalidatePath(`/blogs/${blogId}`)
   revalidatePath("/blogs")
 }
