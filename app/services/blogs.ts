@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm"
-import { db } from "@/db"
-import { blogs } from "@/db/schema"
+import { eq, sql } from "drizzle-orm"
+import { db } from "../../db"
+import { blogs, users } from "@/db/schema"
 
 export const getBlogs = async () => {
   return db.query.blogs.findMany()
@@ -28,7 +28,15 @@ export const addBlog = async (
   url: string,
   likes: number = 0
 ) => {
-  await db.insert(blogs).values({ title, author, url, likes })
+  const user = await db.query.users.findFirst({
+    orderBy: sql`RANDOM()`,
+  })
+
+  if (!user) {
+    throw new Error("No user found to associate with the new blog")
+  }
+
+  await db.insert(blogs).values({ title, author, url, likes, userId: user.id })
 }
 
 export const searchBlogs = async (query: string) => {
