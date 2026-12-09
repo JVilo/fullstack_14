@@ -1,8 +1,9 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 import { getUserByUsernameWithBlogs } from "../../services/users"
 
-const UserPage = async ({
+const UserDetails = async ({
   params,
 }: {
   params: Promise<{ username: string }>
@@ -26,6 +27,18 @@ const UserPage = async ({
         ))}
       </ul>
     </div>
+  )
+}
+
+const UserPage = ({
+  params,
+}: {
+  params: Promise<{ username: string }>
+}) => {
+  return (
+    <Suspense fallback={<p>Loading user...</p>}>
+      <UserDetails params={params} />
+    </Suspense>
   )
 }
 
