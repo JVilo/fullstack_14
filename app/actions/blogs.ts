@@ -4,27 +4,48 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { addBlog, likeBlog } from "../services/blogs"
 
+export type BlogFormState = {
+  errors: {
+    title?: string
+    author?: string
+    url?: string
+  }
+  values?: {
+    title: string
+    author: string
+    url: string
+  }
+}
+
 export const createBlog = async (
-  prevState: { error: string },
+  prevState: BlogFormState,
   formData: FormData,
-) => {
-  const title = String(formData.get("title") ?? "").trim()
-  if (!title || title.length < 5) {
-    return { error: "Title must be at least 5 characters long" }
+): Promise<BlogFormState> => {
+  const title = (formData.get("title") as string) ?? ""
+  const author = (formData.get("author") as string) ?? ""
+  const url = (formData.get("url") as string) ?? ""
+
+  const errors: BlogFormState["errors"] = {}
+
+  if (!title.trim() || title.trim().length < 5) {
+    errors.title = "Title must be at least 5 characters"
   }
-  const author = String(formData.get("author") ?? "").trim()
-  if (!author || author.length < 5) {
-    return { error: "Author must be at least 5 characters long" }
+  if (!author.trim() || author.trim().length < 5) {
+    errors.author = "Author must be at least 5 characters"
   }
-  const url = String(formData.get("url") ?? "").trim()
-  if (!url || url.length < 5) {
-    return { error: "URL must be at least 5 characters long" }
+  if (!url.trim() || url.trim().length < 5) {
+    errors.url = "URL must be at least 5 characters"
   }
+
+  if (Object.keys(errors).length > 0) {
+    return { errors, values: { title, author, url } }
+  }
+
   const rawLikes = formData.get("likes")
   const parsedLikes = rawLikes !== null ? Number.parseInt(String(rawLikes), 10) : 0
   const likes = Number.isNaN(parsedLikes) ? 0 : parsedLikes
 
-  await addBlog(title, author, url, likes)
+  await addBlog(title.trim(), author.trim(), url.trim(), likes)
   revalidatePath("/blogs")
   redirect("/blogs")
 }
