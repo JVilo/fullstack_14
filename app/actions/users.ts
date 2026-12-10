@@ -7,7 +7,12 @@ import { db } from "@/db"
 import { users } from "@/db/schema"
 
 export type RegisterFormState = {
-  error: string
+  errors: {
+    username?: string
+    name?: string
+    password?: string
+    passwordConfirm?: string
+  }
   values?: {
     username: string
     name: string
@@ -23,45 +28,36 @@ export const registerUser = async (
   const password = String(formData.get("password") ?? "")
   const passwordConfirm = String(formData.get("passwordConfirm") ?? "")
 
-  const values = { username, name }
+  const errors: RegisterFormState["errors"] = {}
 
   if (!username || username.length < 4) {
-    return {
-      error: "Username must be at least 4 characters long",
-      values,
-    }
+    errors.username = "Username must be at least 4 characters long"
   }
 
   if (!name) {
-    return {
-      error: "Name is required",
-      values,
-    }
+    errors.name = "Name is required"
   }
 
   if (!password || password.length < 4) {
-    return {
-      error: "Password must be at least 4 characters long",
-      values,
-    }
+    errors.password = "Password must be at least 4 characters long"
   }
 
   if (password !== passwordConfirm) {
-    return {
-      error: "Passwords do not match",
-      values,
+    errors.passwordConfirm = "Passwords do not match"
+  }
+
+  if (Object.keys(errors).length === 0) {
+    const existingUser = await db.query.users.findFirst({
+      where: eq(users.username, username),
+    })
+
+    if (existingUser) {
+      errors.username = "Username is already taken"
     }
   }
 
-  const existingUser = await db.query.users.findFirst({
-    where: eq(users.username, username),
-  })
-
-  if (existingUser) {
-    return {
-      error: "Username is already taken",
-      values,
-    }
+  if (Object.keys(errors).length > 0) {
+    return { errors, values: { username, name } }
   }
 
   const passwordHash = await bcrypt.hash(password, 10)

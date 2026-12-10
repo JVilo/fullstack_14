@@ -1,6 +1,5 @@
 "use server"
 
-import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { addBlog, likeBlog } from "../services/blogs"
 
@@ -15,6 +14,7 @@ export type BlogFormState = {
     author: string
     url: string
   }
+  success?: boolean
 }
 
 export const createBlog = async (
@@ -38,7 +38,7 @@ export const createBlog = async (
   }
 
   if (Object.keys(errors).length > 0) {
-    return { errors, values: { title, author, url } }
+    return { errors, values: { title, author, url }, success: false }
   }
 
   const rawLikes = formData.get("likes")
@@ -47,7 +47,7 @@ export const createBlog = async (
 
   await addBlog(title.trim(), author.trim(), url.trim(), likes)
   revalidatePath("/blogs")
-  redirect("/blogs")
+  return { errors: {}, success: true }
 }
 
 export const likeBlogAction = async (formData: FormData): Promise<void> => {
