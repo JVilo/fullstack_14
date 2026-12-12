@@ -2,7 +2,10 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getBlogById } from "../../services/blogs"
+import { getCurrentUser } from "../../services/session"
+import { isBlogInReadingList } from "../../services/readingList"
 import { likeBlogAction } from "../../actions/blogs"
+import { addBlogToReadingListAction } from "../../actions/readingList"
 
 const BlogDetails = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params
@@ -11,6 +14,12 @@ const BlogDetails = async ({ params }: { params: Promise<{ id: string }> }) => {
   if (!blog) {
     notFound()
   }
+
+  const currentUser = await getCurrentUser()
+  const canAddToReadingList =
+    Boolean(currentUser) &&
+    blog.userId !== currentUser?.id &&
+    !(await isBlogInReadingList(currentUser!.id, blog.id))
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
@@ -44,15 +53,29 @@ const BlogDetails = async ({ params }: { params: Promise<{ id: string }> }) => {
           </p>
         </div>
 
-        <form action={likeBlogAction} className="pt-2">
-          <input type="hidden" name="id" value={blog.id} />
-          <button
-            type="submit"
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
-          >
-            Like
-          </button>
-        </form>
+        <div className="pt-2 flex items-center gap-3">
+          <form action={likeBlogAction}>
+            <input type="hidden" name="id" value={blog.id} />
+            <button
+              type="submit"
+              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
+            >
+              Like
+            </button>
+          </form>
+
+          {canAddToReadingList && (
+            <form action={addBlogToReadingListAction}>
+              <input type="hidden" name="blogId" value={blog.id} />
+              <button
+                type="submit"
+                className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-500 transition-colors cursor-pointer"
+              >
+                add to reading list
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   )

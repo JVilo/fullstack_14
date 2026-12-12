@@ -1,28 +1,17 @@
 import { Suspense } from "react"
+import Link from "next/link"
 import { redirect } from "next/navigation"
-import { eq } from "drizzle-orm"
-import { auth } from "@/auth"
-import { db } from "@/db"
-import { users } from "@/db/schema"
+import { getCurrentUser } from "../services/session"
+import { getReadingListForUser } from "../services/readingList"
 import { generateApiToken } from "../actions/users"
 
 const MeContent = async () => {
-  const session = await auth()
-  if (!session?.user) {
-    redirect("/login")
-  }
-
-  const user = session.user.id
-    ? await db.query.users.findFirst({
-        where: eq(users.id, Number(session.user.id)),
-      })
-    : await db.query.users.findFirst({
-        where: eq(users.username, session.user.email ?? session.user.name ?? ""),
-      })
-
+  const user = await getCurrentUser()
   if (!user) {
     redirect("/login")
   }
+
+  const readingListItems = await getReadingListForUser(user.id)
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
@@ -63,6 +52,38 @@ const MeContent = async () => {
               Generate New Token
             </button>
           </form>
+        </div>
+
+        <div className="border-t border-neutral-800 pt-5 space-y-3">
+          <h3 className="text-lg font-semibold">Reading List</h3>
+
+          {readingListItems.length === 0 ? (
+            <p className="text-sm text-neutral-400">
+              Your reading list is empty.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {readingListItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-4 rounded-md border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm"
+                >
+                  <div>
+                    <Link
+                      href={`/blogs/${item.blogId}`}
+                      className="font-medium text-blue-400 hover:underline"
+                    >
+                      {item.title}
+                    </Link>
+                    <span className="text-neutral-400"> by {item.author}</span>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-xs text-neutral-300">
+                    {item.read ? "read" : "unread"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>

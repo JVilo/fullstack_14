@@ -43,6 +43,13 @@
       "when": 1796982626381,
       "tag": "0005_ambitious_mattie_franklin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797069706977,
+      "tag": "0006_strong_network",
+      "breakpoints": true
     }
   ]
 }

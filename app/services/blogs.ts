@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { blogs, users } from "@/db/schema"
+import { addToReadingList } from "./readingList"
 
 export const getBlogs = async () => {
   return db.query.blogs.findMany()
@@ -43,13 +44,22 @@ export const addBlog = async (
     resolvedUserId = fallbackUser.id
   }
 
-  await db.insert(blogs).values({
-    title,
-    author,
-    url,
-    likes,
-    userId: resolvedUserId,
-  })
+  const [created] = await db
+    .insert(blogs)
+    .values({
+      title,
+      author,
+      url,
+      likes,
+      userId: resolvedUserId,
+    })
+    .returning()
+
+  if (created) {
+    await addToReadingList(resolvedUserId, created.id)
+  }
+
+  return created
 }
 
 export const searchBlogs = async (query: string) => {

@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm"
-import { integer, pgTable, serial, text } from "drizzle-orm/pg-core"
+import { integer, pgTable, serial, text, boolean } from "drizzle-orm/pg-core"
 
 export const blogs = pgTable("blogs", {
   id: serial("id").primaryKey(),
@@ -28,5 +28,27 @@ export const blogsRelations = relations(blogs, ({ one }) => ({
   user: one(users, {
     fields: [blogs.userId],
     references: [users.id],
+  }),
+}))
+
+export const readingList = pgTable("reading_list", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  blogId: integer("blog_id")
+    .notNull()
+    .references(() => blogs.id, { onDelete: "cascade" }),
+  read: boolean("read").notNull().default(false),
+})
+
+export const readingListRelations = relations(readingList, ({ one }) => ({
+  user: one(users, {
+    fields: [readingList.userId],
+    references: [users.id],
+  }),
+  blog: one(blogs, {
+    fields: [readingList.blogId],
+    references: [blogs.id],
   }),
 }))
