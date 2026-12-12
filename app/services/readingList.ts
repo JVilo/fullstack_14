@@ -47,3 +47,13 @@ export const getReadingListForUser = async (userId: number) => {
 
   return rows
 }
+
+export const markReadingListItemAsRead = async (
+  itemId: number,
+  userId: number,
+) => {
+  await db
+    .update(readingList)
+    .set({ read: true })
+    .where(and(eq(readingList.id, itemId), eq(readingList.userId, userId)))
+}

@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm"
 import { auth } from "@/auth"
 import { db } from "@/db"
 import { users } from "@/db/schema"
-import { addToReadingList } from "../services/readingList"
+import { addToReadingList, markReadingListItemAsRead } from "../services/readingList"
 
 const resolveLoggedInUserId = async (): Promise<number | null> => {
   const session = await auth()
@@ -53,5 +53,20 @@ export const addBlogToReadingListAction = async (
 
   await addToReadingList(userId, blogId)
   revalidatePath(`/blogs/${blogId}`)
+  revalidatePath("/me")
+}
+
+export const markAsReadAction = async (formData: FormData): Promise<void> => {
+  const itemId = Number(formData.get("itemId"))
+  if (Number.isNaN(itemId)) {
+    return
+  }
+
+  const userId = await resolveLoggedInUserId()
+  if (!userId) {
+    return
+  }
+
+  await markReadingListItemAsRead(itemId, userId)
   revalidatePath("/me")
 }

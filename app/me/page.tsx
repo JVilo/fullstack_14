@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { getCurrentUser } from "../services/session"
 import { getReadingListForUser } from "../services/readingList"
 import { generateApiToken } from "../actions/users"
+import { markAsReadAction } from "../actions/readingList"
 
 const MeContent = async () => {
   const user = await getCurrentUser()
@@ -12,6 +13,8 @@ const MeContent = async () => {
   }
 
   const readingListItems = await getReadingListForUser(user.id)
+  const unreadItems = readingListItems.filter((item) => !item.read)
+  const readItems = readingListItems.filter((item) => item.read)
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
@@ -26,6 +29,78 @@ const MeContent = async () => {
             <span className="font-semibold text-neutral-100">Username:</span>{" "}
             {user.username}
           </p>
+        </div>
+
+        <div className="border-t border-neutral-800 pt-5 space-y-4">
+          <h3 className="text-lg font-semibold">Reading List</h3>
+
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold text-neutral-200">
+              Unread ({unreadItems.length})
+            </h4>
+
+            {unreadItems.length === 0 ? (
+              <p className="text-sm text-neutral-400">No unread blogs.</p>
+            ) : (
+              <ul className="space-y-2">
+                {unreadItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-4 rounded-md border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm"
+                  >
+                    <div>
+                      <Link
+                        href={`/blogs/${item.blogId}`}
+                        className="font-medium text-blue-400 hover:underline"
+                      >
+                        {item.title}
+                      </Link>
+                      <span className="text-neutral-400"> by {item.author}</span>
+                    </div>
+
+                    <form action={markAsReadAction} className="shrink-0">
+                      <input type="hidden" name="itemId" value={item.id} />
+                      <button
+                        type="submit"
+                        className="rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-500 transition-colors cursor-pointer"
+                      >
+                        mark as read
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <h4 className="text-sm font-semibold text-neutral-200">
+              Read ({readItems.length})
+            </h4>
+
+            {readItems.length === 0 ? (
+              <p className="text-sm text-neutral-400">No read blogs yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {readItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-4 rounded-md border border-neutral-800 bg-neutral-950/70 px-3.5 py-2.5 text-sm"
+                  >
+                    <div>
+                      <Link
+                        href={`/blogs/${item.blogId}`}
+                        className="font-medium text-blue-400 hover:underline"
+                      >
+                        {item.title}
+                      </Link>
+                      <span className="text-neutral-400"> by {item.author}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         <div className="border-t border-neutral-800 pt-5 space-y-3">
@@ -52,38 +127,6 @@ const MeContent = async () => {
               Generate New Token
             </button>
           </form>
-        </div>
-
-        <div className="border-t border-neutral-800 pt-5 space-y-3">
-          <h3 className="text-lg font-semibold">Reading List</h3>
-
-          {readingListItems.length === 0 ? (
-            <p className="text-sm text-neutral-400">
-              Your reading list is empty.
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {readingListItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 rounded-md border border-neutral-800 bg-neutral-950 px-3.5 py-2.5 text-sm"
-                >
-                  <div>
-                    <Link
-                      href={`/blogs/${item.blogId}`}
-                      className="font-medium text-blue-400 hover:underline"
-                    >
-                      {item.title}
-                    </Link>
-                    <span className="text-neutral-400"> by {item.author}</span>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-xs text-neutral-300">
-                    {item.read ? "read" : "unread"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
     </div>
