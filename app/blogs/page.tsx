@@ -1,4 +1,3 @@
-import { Suspense } from "react"
 import Link from "next/link"
 import { getBlogs, searchBlogs } from "../services/blogs"
 
@@ -6,7 +5,7 @@ type BlogsPageProps = {
   searchParams: Promise<{ filter?: string }>
 }
 
-const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
+const Blogs = async ({ searchParams }: BlogsPageProps) => {
   const { filter } = await searchParams
   const trimmedFilter = filter?.trim() ?? ""
 
@@ -99,17 +98,4 @@ const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
   )
 }
 
-const Blogs = ({ searchParams }: BlogsPageProps) => {
-  return (
-    <Suspense
-      fallback={
-        <p className="max-w-3xl mx-auto px-4 py-8 text-neutral-400">
-          Loading blogs...
-        </p>
-      }
-    >
-      <FilteredBlogs searchParams={searchParams} />
-    </Suspense>
-  )
-}
 export default Blogs
