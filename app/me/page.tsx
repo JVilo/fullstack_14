@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { connection } from "next/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getCurrentUser } from "../services/session"
@@ -7,6 +8,8 @@ import { generateApiToken } from "../actions/users"
 import { markAsReadAction } from "../actions/readingList"
 
 const MeContent = async () => {
+  await connection()
+
   const user = await getCurrentUser()
   if (!user) {
     redirect("/login")
