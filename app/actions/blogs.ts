@@ -1,6 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { eq } from "drizzle-orm"
+import { auth } from "@/auth"
+import { db } from "@/db"
+import { users } from "@/db/schema"
 import { addBlog, likeBlog } from "../services/blogs"
 
 export type BlogFormState = {
@@ -15,6 +19,38 @@ export type BlogFormState = {
     url: string
   }
   success?: boolean
+}
+
+const resolveLoggedInUserId = async (): Promise<number | undefined> => {
+  const session = await auth()
+  const user = session?.user
+  if (!user) {
+    return undefined
+  }
+
+  if (user.id) {
+    const parsedId = Number(user.id)
+    if (!Number.isNaN(parsedId)) {
+      const byId = await db.query.users.findFirst({
+        where: eq(users.id, parsedId),
+      })
+      if (byId) {
+        return byId.id
+      }
+    }
+  }
+
+  const candidateUsername = user.email ?? user.name
+  if (candidateUsername) {
+    const byUsername = await db.query.users.findFirst({
+      where: eq(users.username, candidateUsername),
+    })
+    if (byUsername) {
+      return byUsername.id
+    }
+  }
+
+  return undefined
 }
 
 export const createBlog = async (
@@ -45,8 +81,11 @@ export const createBlog = async (
   const parsedLikes = rawLikes !== null ? Number.parseInt(String(rawLikes), 10) : 0
   const likes = Number.isNaN(parsedLikes) ? 0 : parsedLikes
 
-  await addBlog(title.trim(), author.trim(), url.trim(), likes)
+  const userId = await resolveLoggedInUserId()
+  await addBlog(title.trim(), author.trim(), url.trim(), likes, userId)
+
   revalidatePath("/blogs")
+  revalidatePath("/users")
   return { errors: {}, success: true }
 }
 

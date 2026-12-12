@@ -26,6 +26,10 @@ export default function NavBar() {
             create new
           </NavLink>
           {" | "}
+          <NavLink href="/me">
+            me
+          </NavLink>
+          {" | "}
           <em>{session.user?.name} logged in</em>{" "}
           <button onClick={() => signOut()} className="hover:text-gray-300">
             logout

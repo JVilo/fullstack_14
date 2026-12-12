@@ -5,6 +5,9 @@ import bcrypt from "bcryptjs"
 import { eq } from "drizzle-orm"
 import { db } from "@/db"
 import { users } from "@/db/schema"
+import {auth} from "@/auth";
+import {randomUUID} from "node:crypto";
+import {revalidatePath} from "next/cache";
 
 export type RegisterFormState = {
   errors: {
@@ -65,4 +68,28 @@ export const registerUser = async (
   await db.insert(users).values({ username, name, passwordHash })
 
   redirect("/login")
+}
+
+export const generateApiToken = async (): Promise<void> => {
+  const session = await auth()
+  if (!session?.user) {
+    redirect("/login")
+  }
+
+  const newToken = randomUUID()
+
+  if (session.user.id) {
+    await db
+      .update(users)
+      .set({ token: newToken })
+      .where(eq(users.id, Number(session.user.id)))
+  } else if (session.user.name || session.user.email) {
+    const identifier = session.user.email ?? session.user.name!
+    await db
+      .update(users)
+      .set({ token: newToken })
+      .where(eq(users.username, identifier))
+  }
+
+  revalidatePath("/me")
 }
