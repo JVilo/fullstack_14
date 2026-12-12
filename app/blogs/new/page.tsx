@@ -78,6 +78,7 @@ export default function NewBlogPage() {
           </div>
           <button
             type="submit"
+            data-testid="create-blog-button"
             className="w-full rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
           >
             Create

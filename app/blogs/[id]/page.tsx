@@ -30,10 +30,15 @@ const BlogDetails = async ({ params }: { params: Promise<{ id: string }> }) => {
         &larr; Back to blogs
       </Link>
 
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight">{blog.title}</h2>
+      <div
+        data-testid="blog-detail"
+        className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4"
+      >
+        <h2 data-testid="blog-title" className="text-2xl font-bold tracking-tight">
+          {blog.title}
+        </h2>
         <div className="space-y-1 text-sm text-neutral-300">
-          <p>
+          <p data-testid="blog-author">
             <span className="text-neutral-400">Author:</span> {blog.author}
           </p>
           <p className="break-all">
@@ -69,6 +74,7 @@ const BlogDetails = async ({ params }: { params: Promise<{ id: string }> }) => {
               <input type="hidden" name="blogId" value={blog.id} />
               <button
                 type="submit"
+                data-testid="add-to-reading-list-button"
                 className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-500 transition-colors cursor-pointer"
               >
                 add to reading list

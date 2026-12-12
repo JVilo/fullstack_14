@@ -32,7 +32,9 @@ export default function RegisterPage() {
               className={inputClass}
             />
             {state.errors?.username && (
-              <p className="mt-1.5 text-sm text-red-400">{state.errors.username}</p>
+              <p className="mt-1.5 text-sm text-red-400" data-testid="username-error">
+                {state.errors.username}
+              </p>
             )}
           </div>
           <div>
@@ -76,11 +78,17 @@ export default function RegisterPage() {
               className={inputClass}
             />
             {state.errors?.passwordConfirm && (
-              <p className="mt-1.5 text-sm text-red-400">{state.errors.passwordConfirm}</p>
+              <p
+                className="mt-1.5 text-sm text-red-400"
+                data-testid="passwordConfirm-error"
+              >
+                {state.errors.passwordConfirm}
+              </p>
             )}
           </div>
           <button
             type="submit"
+            data-testid="register-button"
             className="w-full rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
           >
             Register

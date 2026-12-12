@@ -28,12 +28,14 @@ const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
         <input
           type="text"
           name="filter"
+          data-testid="filter-input"
           defaultValue={filter ?? ""}
           placeholder="Filter by title..."
           className="flex-1 rounded-md border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-sm text-neutral-100 placeholder-neutral-500 focus:border-blue-500 focus:outline-none"
         />
         <button
           type="submit"
+          data-testid="search-button"
           className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
         >
           Search
@@ -41,11 +43,14 @@ const FilteredBlogs = async ({ searchParams }: BlogsPageProps) => {
       </form>
 
       {sortedBlogs.length === 0 ? (
-        <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-8 text-center text-neutral-400">
+        <div
+          data-testid="blogs-list"
+          className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-8 text-center text-neutral-400"
+        >
           No blogs match your filter.
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul data-testid="blogs-list" className="space-y-3">
           {sortedBlogs.map((blog) => (
             <li
               key={blog.id}
@@ -107,5 +112,4 @@ const Blogs = ({ searchParams }: BlogsPageProps) => {
     </Suspense>
   )
 }
-
 export default Blogs

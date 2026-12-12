@@ -19,28 +19,39 @@ const MeContent = async () => {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-6">
-        <div>
+        <div data-testid="user-profile">
           <h2 className="text-2xl font-bold tracking-tight mb-3">My Profile</h2>
-          <p className="text-sm text-neutral-300">
+          <p className="text-sm text-neutral-300" data-testid="user-name">
             <span className="font-semibold text-neutral-100">Name:</span>{" "}
             {user.name}
           </p>
-          <p className="text-sm text-neutral-300 mt-1">
+          <p className="text-sm text-neutral-300 mt-1" data-testid="user-username">
             <span className="font-semibold text-neutral-100">Username:</span>{" "}
             {user.username}
           </p>
         </div>
 
-        <div className="border-t border-neutral-800 pt-5 space-y-4">
+        <div
+          className="border-t border-neutral-800 pt-5 space-y-4"
+          data-testid="reading-list-section"
+        >
           <h3 className="text-lg font-semibold">Reading List</h3>
 
-          <div className="space-y-2">
+          {readingListItems.length === 0 && (
+            <p className="text-sm text-neutral-400" data-testid="empty-reading-list">
+              Your reading list is empty.
+            </p>
+          )}
+
+          <div className="space-y-2" data-testid="unread-section">
             <h4 className="text-sm font-semibold text-neutral-200">
               Unread ({unreadItems.length})
             </h4>
 
             {unreadItems.length === 0 ? (
-              <p className="text-sm text-neutral-400">No unread blogs.</p>
+              <p className="text-sm text-neutral-400" data-testid="no-unread-blogs">
+                No unread blogs.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {unreadItems.map((item) => (
@@ -62,6 +73,7 @@ const MeContent = async () => {
                       <input type="hidden" name="itemId" value={item.id} />
                       <button
                         type="submit"
+                        data-testid={`mark-read-${item.id}`}
                         className="rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-500 transition-colors cursor-pointer"
                       >
                         mark as read
@@ -103,18 +115,21 @@ const MeContent = async () => {
           </div>
         </div>
 
-        <div className="border-t border-neutral-800 pt-5 space-y-3">
+        <div
+          className="border-t border-neutral-800 pt-5 space-y-3"
+          data-testid="api-token-section"
+        >
           <h3 className="text-lg font-semibold">API Token</h3>
 
           {user.token ? (
-            <div className="space-y-1">
+            <div className="space-y-1" data-testid="token-display">
               <p className="text-xs text-neutral-400">Current token:</p>
               <div className="rounded-md border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 font-mono text-sm text-neutral-100 break-all">
-                {user.token}
+                <code data-testid="api-token">{user.token}</code>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm text-neutral-400" data-testid="no-token-message">
               No API token has been generated yet.
             </p>
           )}
@@ -122,6 +137,7 @@ const MeContent = async () => {
           <form action={generateApiToken} className="pt-1">
             <button
               type="submit"
+              data-testid="generate-token-button"
               className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 transition-colors cursor-pointer"
             >
               Generate New Token
