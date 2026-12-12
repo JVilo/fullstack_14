@@ -1,5 +1,3 @@
-import { Suspense } from "react"
-import { connection } from "next/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getCurrentUser } from "../services/session"
@@ -7,9 +5,7 @@ import { getReadingListForUser } from "../services/readingList"
 import { generateApiToken } from "../actions/users"
 import { markAsReadAction } from "../actions/readingList"
 
-const MeContent = async () => {
-  await connection()
-
+export default async function MePage() {
   const user = await getCurrentUser()
   if (!user) {
     redirect("/login")
@@ -149,19 +145,5 @@ const MeContent = async () => {
         </div>
       </div>
     </div>
-  )
-}
-
-export default function MePage() {
-  return (
-    <Suspense
-      fallback={
-        <p className="max-w-2xl mx-auto px-4 py-8 text-neutral-400">
-          Loading profile...
-        </p>
-      }
-    >
-      <MeContent />
-    </Suspense>
   )
 }
